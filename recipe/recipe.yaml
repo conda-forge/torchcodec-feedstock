@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
 
 context:
-  version: "0.17.0"
-  build_number: 2
+  version: "1.0.0"
+  build_number: 0
   torch_proc_type: ${{ "cuda" ~ cuda_compiler_version | version_to_buildstring if cuda_compiler_version != "None" else "cpu" }}
   # ensure arm_variant_type gets detected as a used variable
   touch_arm_variant_type: ${{ arm_variant_type | default("None") }}
@@ -13,7 +13,7 @@ recipe:
 
 source:
   - url: https://github.com/meta-pytorch/torchcodec/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: 095b45702643875516d79c20005bdd05fb998368b4e4cd63e97e01e133c8a34d
+    sha256: ff087b25fbb705d4b5fb6600714b692e1a655db8a1d92d2d681090af921e32c2
     patches:
       - fix_sampler_pytest_approx.patch
       - fix_third_party_interface_library_loading.patch
