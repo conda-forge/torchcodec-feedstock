@@ -1,0 +1,67 @@
+From b9e7bfe769a3ff6f55a86194de5f491c7ae67b66 Mon Sep 17 00:00:00 2001
+From: Nicolas Hug <contact@nicolas-hug.com>
+Date: Fri, 4 Dec 2026 14:34:46 +0000
+Subject: [PATCH] Fix tests for FFmpeg 9.1 (#1889)
+
+---
+ test/test_decoders.py | 15 +++++++++------
+ test/test_encoders.py |  2 +-
+ 2 files changed, 10 insertions(+), 7 deletions(-)
+
+diff --git a/test/test_decoders.py b/test/test_decoders.py
+index 3e73de9cd..bbc0be054 100644
+--- a/test/test_decoders.py
++++ b/test/test_decoders.py
+@@ -1944,10 +1944,11 @@ def test_odd_sized_video_420_cpu_fallback(self, asset, output_dtype):
+             # chroma plane's ceil(height / 2) rows onto `height` rows - a ratio
+             # just under 2, interpolated. We replicate chroma exactly 2x, like
+             # NVDEC does, so the two disagree along every colour edge in the
+-            # frame. Only ~79% of samples land within 5, hence the loose bound;
+-            # the pixels themselves are checked exactly by
+-            # TestLowLevel::test_matches_video_decoder, where both sides are ours.
+-            percentage, atol = 75, 5
++            # frame. Only ~74-79% of samples land within 5, depending on the
++            # FFmpeg version, hence the loose bound; the pixels themselves are
++            # checked exactly by TestLowLevel::test_matches_video_decoder, where
++            # both sides are ours.
++            percentage, atol = 72, 5
+         else:
+             percentage, atol = 98, 3
+         assert_tensor_close_on_at_least(
+@@ -3063,7 +3064,7 @@ def test_output_dtype_float32_cpu_fallback(self):
+             assert cuda_frame.dtype == torch.float32
+             assert cuda_frame.data.device.type == "cuda"
+             assert_tensor_close_on_at_least(
+-                cuda_frame.data.cpu(), cpu_frame.data, atol=3 / 255, percentage=85
++                cuda_frame.data.cpu(), cpu_frame.data, atol=3 / 255, percentage=82
+             )
+ 
+ 
+@@ -4355,11 +4356,13 @@ def test_audio_codec_parameters(self):
+             channel_layout="stereo",
+             frame_size=1024,
+             initial_padding=params.initial_padding,
++            seek_preroll=params.seek_preroll,
+         )
+         assert len(params.extradata) == 5
+         # The AAC encoder delay, signaled by the MP4 edit list. Only some FFmpeg
+-        # versions report it as the initial padding.
++        # versions report it as the initial padding and seek preroll.
+         assert params.initial_padding in (None, 1024)
++        assert params.seek_preroll in (None, 1024)
+ 
+     def test_codec_parameters_display_matrix(self):
+         (video,) = Demuxer(NASA_VIDEO_ROTATED.path).streams
+diff --git a/test/test_encoders.py b/test/test_encoders.py
+index 2ed473276..5ff35193a 100644
+--- a/test/test_encoders.py
++++ b/test/test_encoders.py
+@@ -1028,7 +1028,7 @@ def test_video_against_ffmpeg_cli(
+         )
+ 
+         # MPEG codec used for avi format does not accept CRF
+-        percentage = 94 if format == "avi" else 99
++        percentage = 91 if format == "avi" else 99
+ 
+         assert ffmpeg_frames.shape[0] == encoder_frames.shape[0]
+         # Check that PSNR between both encoded versions is high
