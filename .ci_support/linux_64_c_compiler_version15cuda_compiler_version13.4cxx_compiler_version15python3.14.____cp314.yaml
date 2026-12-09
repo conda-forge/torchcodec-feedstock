@@ -35,7 +35,7 @@ libmagma_devel:
 libpng:
 - '1.6'
 libtorch:
-- '2.14'
+- '2.15'
 libwebp_base:
 - '1'
 nccl:
@@ -47,7 +47,7 @@ pin_run_as_build:
 python:
 - 3.14.* *_cp314
 pytorch:
-- '2.14'
+- '2.15'
 target_platform:
 - linux-64
 zip_keys:

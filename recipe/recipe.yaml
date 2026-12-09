@@ -2,7 +2,7 @@
 
 context:
   version: "0.17.0"
-  build_number: 2
+  build_number: 3
   torch_proc_type: ${{ "cuda" ~ cuda_compiler_version | version_to_buildstring if cuda_compiler_version != "None" else "cpu" }}
   # ensure arm_variant_type gets detected as a used variable
   touch_arm_variant_type: ${{ arm_variant_type | default("None") }}
@@ -19,6 +19,8 @@ source:
       - fix_third_party_interface_library_loading.patch
       - use_conda_forge_libavif.patch
       - use_conda_forge_giflib.patch
+      # Backport of https://github.com/meta-pytorch/torchcodec/pull/1889 (encoder part only)
+      - fix_avi_tolerance_ffmpeg_9_1.patch
       - if: win
         then:
           - use_correct_python_on_windows.patch
