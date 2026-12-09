@@ -15,10 +15,11 @@ source:
   - url: https://github.com/meta-pytorch/torchcodec/archive/refs/tags/v${{ version }}.tar.gz
     sha256: ff087b25fbb705d4b5fb6600714b692e1a655db8a1d92d2d681090af921e32c2
     patches:
-      - fix_sampler_pytest_approx.patch
       - fix_third_party_interface_library_loading.patch
       - use_conda_forge_libavif.patch
       - use_conda_forge_giflib.patch
+      # Backport of https://github.com/meta-pytorch/torchcodec/pull/1889, remove in the next release
+      - fix_tests_for_ffmpeg_9_1.patch
       - if: win
         then:
           - use_correct_python_on_windows.patch
@@ -206,6 +207,13 @@ outputs:
                   "test/test_decoders.py::TestImageDecoder::test_avif_against_pil",
                   "test/test_decoders.py::TestImageDecoder::test_animated_avif",
                   "test/test_decoders.py::TestImageDecoder::test_output_dtype_high_bit_depth_avif",
+                  # These tests create their AVIF fixtures with PIL, so they also need PIL AVIF support.
+                  "test/test_decoders.py::TestGetImageMetadata::test_animated[RGB-avif]",
+                  "test/test_decoders.py::TestGetImageMetadata::test_animated[RGBA-avif]",
+              ]
+              tests_to_skip += [
+                  f"test/test_decoders.py::TestGetImageMetadata::test_exif_orientation[{orientation}-avif]"
+                  for orientation in range(9)
               ]
               tests_to_skip += [
                   f"test/test_decoders.py::TestImageDecoder::test_exif_orientation[{orientation}-avif]"
