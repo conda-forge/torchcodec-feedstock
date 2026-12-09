@@ -1,0 +1,18 @@
+From: Nicolas Hug <contact@nicolas-hug.com>
+Subject: [PATCH] Fix test_video_against_ffmpeg_cli AVI tolerance for FFmpeg 9.1
+
+Backport of the test_encoders.py hunk of upstream b9e7bfe7 (#1889).
+
+diff --git a/test/test_encoders.py b/test/test_encoders.py
+index 2ed47327..5ff35193 100644
+--- a/test/test_encoders.py
++++ b/test/test_encoders.py
+@@ -1028,7 +1028,7 @@ class TestEncoder:
+         )
+ 
+         # MPEG codec used for avi format does not accept CRF
+-        percentage = 94 if format == "avi" else 99
++        percentage = 91 if format == "avi" else 99
+ 
+         assert ffmpeg_frames.shape[0] == encoder_frames.shape[0]
+         # Check that PSNR between both encoded versions is high
